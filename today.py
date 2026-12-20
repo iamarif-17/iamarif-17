@@ -6,7 +6,7 @@ from datetime import date
 from html import escape
 
 USER = "iamarif-17"
-BIRTHDAY = date(2001, 07, 01)   # <-- set your real birthday so Uptime is correct
+BIRTHDAY = date(2001, 7, 1)   # <-- set your real birthday so Uptime is correct
 
 INFO = [
     ("OS", "macOS, Linux"),

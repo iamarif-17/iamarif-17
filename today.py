@@ -6,7 +6,7 @@ from datetime import date
 from html import escape
 
 USER = "iamarif-17"
-BIRTHDAY = date(2001, 7, 1)   # <-- set your real birthday so Uptime is correct
+JOINED_FALLBACK = date(2024, 1, 1)  # only used if the API call fails
 
 INFO = [
     ("OS", "macOS, Linux"),
@@ -16,7 +16,7 @@ INFO = [
     ("Tools", "VS Code, PyCharm, Claude Code"),
     ("Languages", "Python, TypeScript, JavaScript, SQL"),
     ("Role", "Applied AI / Full-Stack Engineer"),
-    ("Projects", "Rune, Axiom"),
+    ("Projects", "Rune, Tessera"),
     ("GitHub", USER),
 ]
 CONTACT = [
@@ -52,13 +52,13 @@ def stats():
         commits = gh(path=f"/search/commits?q=author:{USER}&per_page=1")["total_count"]
         contrib = gh(query='{user(login:"%s"){repositoriesContributedTo(first:1,contributionTypes:[COMMIT,PULL_REQUEST]){totalCount}}}' % USER)
         c = contrib["data"]["user"]["repositoriesContributedTo"]["totalCount"]
-        return dict(repos=u["public_repos"], contributed=c, stars=stars, commits=commits, followers=u["followers"])
+        return dict(joined=date.fromisoformat(u["created_at"][:10]), repos=u["public_repos"], contributed=c, stars=stars, commits=commits, followers=u["followers"])
     except Exception as e:
         print("stats fetch failed, using zeros:", e)
-        return dict(repos=0, contributed=0, stars=0, commits=0, followers=0)
+        return dict(joined=JOINED_FALLBACK, repos=0, contributed=0, stars=0, commits=0, followers=0)
 
-def uptime():
-    t = date.today(); y = t.year - BIRTHDAY.year; m = t.month - BIRTHDAY.month; d = t.day - BIRTHDAY.day
+def uptime(since):
+    t = date.today(); y = t.year - since.year; m = t.month - since.month; d = t.day - since.day
     if d < 0:
         m -= 1; d += 30
     if m < 0:
@@ -82,7 +82,7 @@ def render(name, th, s, ascii_lines):
     rows = []
     rows.append(("head", "arif@iamarif-17"))
     for k, v in INFO:
-        rows.append(("kv", (k, uptime() if k == "Uptime" else v)))
+        rows.append(("kv", (k, uptime(s["joined"]) if k == "Uptime" else v)))
     rows.append(("sec", "Contact"))
     for k, v in CONTACT:
         rows.append(("kv", (k, v)))
@@ -91,7 +91,7 @@ def render(name, th, s, ascii_lines):
     rows.append(("kv2", ("Commits", f"{s['commits']:,}", "Followers", str(s["followers"]))))
     rows.append(("bar", None))
     height = max(len(rows) * lh + 80, len(ascii_lines) * alh + 80)
-    width = ix + int(W * cw) + 40
+    width = ix + int((W + 2) * cw) + 50
     out.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{fs}">')
     out.append(f'<rect width="100%" height="100%" rx="16" fill="{th["bg"]}"/>')
     # ascii portrait
@@ -105,19 +105,19 @@ def render(name, th, s, ascii_lines):
         if kind == "head":
             n = len(data)
             out.append(f'<text x="{ix}" y="{y}" fill="{th["fg"]}">{tx(data)}</text>')
-            out.append(f'<line x1="{ix + (n+1)*cw}" y1="{y-4}" x2="{ix + W*cw}" y2="{y-4}" stroke="{th["dim"]}"/>')
+            out.append(f'<line x1="{ix + (n+1)*cw}" y1="{y-4}" x2="{ix + (W+2)*cw}" y2="{y-4}" stroke="{th["dim"]}"/>')
         elif kind == "sec":
             out.append(f'<text x="{ix}" y="{y}" fill="{th["fg"]}">- {tx(data)}</text>')
-            out.append(f'<line x1="{ix + (len(data)+4)*cw}" y1="{y-4}" x2="{ix + W*cw}" y2="{y-4}" stroke="{th["dim"]}"/>')
+            out.append(f'<line x1="{ix + (len(data)+4)*cw}" y1="{y-4}" x2="{ix + (W+2)*cw}" y2="{y-4}" stroke="{th["dim"]}"/>')
         elif kind == "kv":
             k, d, v = leader(*data)
-            out.append(f'<text x="{ix}" y="{y}" xml:space="preserve"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{tx(k)}:</tspan><tspan fill="{th["dim"]}"> {d} </tspan><tspan fill="{th["val"]}">{tx(v)}</tspan></text>')
+            out.append(f'<text x="{ix}" y="{y}" xml:space="preserve" textLength="{(W+2)*cw}" lengthAdjust="spacing"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{tx(k)}:</tspan><tspan fill="{th["dim"]}"> {d} </tspan><tspan fill="{th["val"]}">{tx(v)}</tspan></text>')
         elif kind == "kv2":
             k1, v1, k2, v2 = data
             half = W // 2 + 6
             d1 = "." * max(half - len(k1) - len(v1) - 4, 3)
             d2 = "." * max(W - half - len(k2) - len(v2) - 6, 3)
-            out.append(f'<text x="{ix}" y="{y}" xml:space="preserve"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{k1}:</tspan><tspan fill="{th["dim"]}"> {d1} </tspan><tspan fill="{th["val"]}">{tx(v1)}</tspan><tspan fill="{th["fg"]}"> | </tspan><tspan fill="{th["key"]}">{k2}:</tspan><tspan fill="{th["dim"]}"> {d2} </tspan><tspan fill="{th["val"]}">{v2}</tspan></text>')
+            out.append(f'<text x="{ix}" y="{y}" xml:space="preserve" textLength="{(W+2)*cw}" lengthAdjust="spacing"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{k1}:</tspan><tspan fill="{th["dim"]}"> {d1} </tspan><tspan fill="{th["val"]}">{tx(v1)}</tspan><tspan fill="{th["fg"]}"> | </tspan><tspan fill="{th["key"]}">{k2}:</tspan><tspan fill="{th["dim"]}"> {d2} </tspan><tspan fill="{th["val"]}">{v2}</tspan></text>')
         elif kind == "bar":
             for i, c in enumerate(th["bar"]):
                 out.append(f'<rect x="{ix + 18 + i*30}" y="{y-6}" width="30" height="24" fill="{c}"/>')

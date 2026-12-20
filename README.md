@@ -5,7 +5,3 @@
     <img alt="Arif Ali" src="dark_mode.svg">
   </picture>
 </a>
-
-**Projects**
-- [Rune](https://github.com/iamarif-17/Rune): multi-agent research agent (LangGraph, FastAPI, FAISS, MCP). Live: https://rune-lemon.vercel.app
-- [Axiom](https://github.com/iamarif-17/axiom): AI GitHub PR reviewer (React, TypeScript, FastAPI). Live: https://axiom-two-alpha.vercel.app

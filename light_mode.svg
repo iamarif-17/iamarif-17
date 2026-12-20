@@ -34,7 +34,7 @@
 <text x="400" y="40" fill="#4c4f69">arif@iamarif-17</text>
 <line x1="534.4" y1="36" x2="904.0" y2="36" stroke="#9ca0b0"/>
 <text x="400" y="60" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">OS:</tspan><tspan fill="#9ca0b0"> ........................................... </tspan><tspan fill="#1e66f5">macOS, Linux</tspan></text>
-<text x="400" y="80" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Uptime:</tspan><tspan fill="#9ca0b0"> ....................... </tspan><tspan fill="#1e66f5">24 years, 11 months, 19 days</tspan></text>
+<text x="400" y="80" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Uptime:</tspan><tspan fill="#9ca0b0"> ........................ </tspan><tspan fill="#1e66f5">25 years, 5 months, 19 days</tspan></text>
 <text x="400" y="100" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Location:</tspan><tspan fill="#9ca0b0"> ................................. </tspan><tspan fill="#1e66f5">Bangalore, India</tspan></text>
 <text x="400" y="120" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Stack:</tspan><tspan fill="#9ca0b0"> ............... </tspan><tspan fill="#1e66f5">React, FastAPI, LangGraph, PostgreSQL</tspan></text>
 <text x="400" y="140" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Tools:</tspan><tspan fill="#9ca0b0"> ....................... </tspan><tspan fill="#1e66f5">VS Code, PyCharm, Claude Code</tspan></text>

@@ -74,11 +74,6 @@ def plural(n, word):
 
 def render(name, th, s, ascii_lines):
     fs, lh = 14, 20
-    ax, ay, afs, alh = 30, 40, 9, 11
-    aw = max(len(l) for l in ascii_lines) * 5.42
-    ix = int(ax + aw + 40)
-    T = (W + 2) * CW
-    R = ix + T                      # right edge: values are right-aligned here
     tx = escape
     rows = [("head", "arif@iamarif-17")]
     for k, v in INFO:
@@ -90,18 +85,25 @@ def render(name, th, s, ascii_lines):
     rows.append(("kv2", ("Repos", f"{s['repos']} {{Contributed: {s['contributed']}}}", "Stars", str(s["stars"]))))
     rows.append(("kv2", ("Commits", f"{s['commits']:,}", "Followers", str(s["followers"]))))
     rows.append(("bar", None))
+    ax, ay = 30, 40
+    alh = len(rows) * lh / len(ascii_lines)      # portrait fills the full block height
+    afs = alh / 1.2                               # monospace: char width = alh / 2
+    aw = max(len(l) for l in ascii_lines) * alh / 2
+    ix = int(ax + aw + 40)
+    T = (W + 2) * CW
+    R = ix + T                                    # right edge: values are right-aligned here
     height = int(max(ay + len(rows) * lh, ay + len(ascii_lines) * alh) + 30)
     width = int(R + 50)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{fs}">',
          f'<rect width="100%" height="100%" rx="16" fill="{th["bg"]}"/>',
          f'<text x="{ax}" y="{ay}" fill="{th["fg"]}" font-size="{afs}" xml:space="preserve">']
     for i, line in enumerate(ascii_lines):
-        o.append(f'<tspan x="{ax}" y="{ay + i*alh}">{tx(line)}</tspan>')
+        o.append(f'<tspan x="{ax}" y="{ay + i*alh:.1f}">{tx(line)}</tspan>')
     o.append('</text>')
 
     def dots(x1, x2, y):
         if x2 - x1 > 6:
-            o.append(f'<line x1="{x1:.1f}" y1="{y-3}" x2="{x2:.1f}" y2="{y-3}" stroke="{th["dim"]}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0.1 5.3"/>')
+            o.append(f'<line x1="{x1:.1f}" y1="{y-1.5}" x2="{x2:.1f}" y2="{y-1.5}" stroke="{th["dim"]}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 8.3"/>')
 
     def rule(x1, y):
         o.append(f'<line x1="{x1:.1f}" y1="{y-4}" x2="{R:.1f}" y2="{y-4}" stroke="{th["dim"]}"/>')

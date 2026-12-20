@@ -15,6 +15,7 @@ INFO = [
     ("Stack", "React, FastAPI, LangGraph, PostgreSQL"),
     ("Tools", "VS Code, PyCharm, Claude Code"),
     ("Languages", "Python, TypeScript, JavaScript, SQL"),
+    ("AI.Stack", "LangGraph, RAG, FAISS, MCP"),
     ("Role", "Applied AI / Full-Stack Engineer"),
     ("Projects", "Rune, Tessera"),
     ("GitHub", USER),
@@ -63,67 +64,78 @@ def uptime(since):
         m -= 1; d += 30
     if m < 0:
         y -= 1; m += 12
-    return f"{y} years, {m} months, {d} days"
+    return f"{plural(y, 'year')}, {plural(m, 'month')}, {plural(d, 'day')}"
 
-W = 60  # chars per info line
+W = 60            # info block width in characters
+CW = 8.4          # approx. character width at 14px
 
-def leader(k, v):
-    dots = W - len(k) - len(v) - 3
-    return k, "." * max(dots, 3), v
+def plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
 
 def render(name, th, s, ascii_lines):
     fs, lh = 14, 20
-    cw = 8.4
     ax, ay, afs, alh = 30, 40, 9, 11
-    ix = 400
-    tx = lambda t: escape(t)
-    out = []
-    y = ay
-    rows = []
-    rows.append(("head", "arif@iamarif-17"))
+    aw = max(len(l) for l in ascii_lines) * 5.42
+    ix = int(ax + aw + 40)
+    T = (W + 2) * CW
+    R = ix + T                      # right edge: values are right-aligned here
+    tx = escape
+    rows = [("head", "arif@iamarif-17")]
     for k, v in INFO:
         rows.append(("kv", (k, uptime(s["joined"]) if k == "Uptime" else v)))
     rows.append(("sec", "Contact"))
     for k, v in CONTACT:
         rows.append(("kv", (k, v)))
     rows.append(("sec", "GitHub Stats"))
-    rows.append(("kv2", (f"Repos", f"{s['repos']} {{Contributed: {s['contributed']}}}", "Stars", str(s["stars"]))))
+    rows.append(("kv2", ("Repos", f"{s['repos']} {{Contributed: {s['contributed']}}}", "Stars", str(s["stars"]))))
     rows.append(("kv2", ("Commits", f"{s['commits']:,}", "Followers", str(s["followers"]))))
     rows.append(("bar", None))
-    height = max(len(rows) * lh + 80, len(ascii_lines) * alh + 80)
-    width = ix + int((W + 2) * cw) + 50
-    out.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{fs}">')
-    out.append(f'<rect width="100%" height="100%" rx="16" fill="{th["bg"]}"/>')
-    # ascii portrait
-    out.append(f'<text x="{ax}" y="{ay}" fill="{th["fg"]}" font-size="{afs}" xml:space="preserve">')
+    height = int(max(ay + len(rows) * lh, ay + len(ascii_lines) * alh) + 30)
+    width = int(R + 50)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="{fs}">',
+         f'<rect width="100%" height="100%" rx="16" fill="{th["bg"]}"/>',
+         f'<text x="{ax}" y="{ay}" fill="{th["fg"]}" font-size="{afs}" xml:space="preserve">']
     for i, line in enumerate(ascii_lines):
-        out.append(f'<tspan x="{ax}" y="{ay + i*alh}">{tx(line)}</tspan>')
-    out.append('</text>')
-    # info
+        o.append(f'<tspan x="{ax}" y="{ay + i*alh}">{tx(line)}</tspan>')
+    o.append('</text>')
+
+    def dots(x1, x2, y):
+        if x2 - x1 > 6:
+            o.append(f'<line x1="{x1:.1f}" y1="{y-3}" x2="{x2:.1f}" y2="{y-3}" stroke="{th["dim"]}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0.1 5.3"/>')
+
+    def rule(x1, y):
+        o.append(f'<line x1="{x1:.1f}" y1="{y-4}" x2="{R:.1f}" y2="{y-4}" stroke="{th["dim"]}"/>')
+
     y = ay
-    for kind, data in rows:
+    for kind, d in rows:
         if kind == "head":
-            n = len(data)
-            out.append(f'<text x="{ix}" y="{y}" fill="{th["fg"]}">{tx(data)}</text>')
-            out.append(f'<line x1="{ix + (n+1)*cw}" y1="{y-4}" x2="{ix + (W+2)*cw}" y2="{y-4}" stroke="{th["dim"]}"/>')
+            o.append(f'<text x="{ix}" y="{y}" fill="{th["fg"]}">{tx(d)}</text>')
+            rule(ix + (len(d) + 1) * CW, y)
         elif kind == "sec":
-            out.append(f'<text x="{ix}" y="{y}" fill="{th["fg"]}">- {tx(data)}</text>')
-            out.append(f'<line x1="{ix + (len(data)+4)*cw}" y1="{y-4}" x2="{ix + (W+2)*cw}" y2="{y-4}" stroke="{th["dim"]}"/>')
+            o.append(f'<text x="{ix}" y="{y}" fill="{th["fg"]}">- {tx(d)}</text>')
+            rule(ix + (len(d) + 4) * CW, y)
         elif kind == "kv":
-            k, d, v = leader(*data)
-            out.append(f'<text x="{ix}" y="{y}" xml:space="preserve" textLength="{(W+2)*cw}" lengthAdjust="spacing"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{tx(k)}:</tspan><tspan fill="{th["dim"]}"> {d} </tspan><tspan fill="{th["val"]}">{tx(v)}</tspan></text>')
+            k, v = d
+            o.append(f'<text x="{ix}" y="{y}" xml:space="preserve"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{tx(k)}:</tspan></text>')
+            o.append(f'<text x="{R:.1f}" y="{y}" text-anchor="end" fill="{th["val"]}">{tx(v)}</text>')
+            dots(ix + (len(k) + 4) * CW, R - (len(v) + 1) * CW, y)
         elif kind == "kv2":
-            k1, v1, k2, v2 = data
-            half = W // 2 + 6
-            d1 = "." * max(half - len(k1) - len(v1) - 4, 3)
-            d2 = "." * max(W - half - len(k2) - len(v2) - 6, 3)
-            out.append(f'<text x="{ix}" y="{y}" xml:space="preserve" textLength="{(W+2)*cw}" lengthAdjust="spacing"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{k1}:</tspan><tspan fill="{th["dim"]}"> {d1} </tspan><tspan fill="{th["val"]}">{tx(v1)}</tspan><tspan fill="{th["fg"]}"> | </tspan><tspan fill="{th["key"]}">{k2}:</tspan><tspan fill="{th["dim"]}"> {d2} </tspan><tspan fill="{th["val"]}">{v2}</tspan></text>')
+            k1, v1, k2, v2 = d
+            xa = ix + 0.56 * T          # end of left value
+            xb = xa + 3 * CW            # start of right key
+            o.append(f'<text x="{ix}" y="{y}" xml:space="preserve"><tspan fill="{th["dim"]}">. </tspan><tspan fill="{th["key"]}">{k1}:</tspan></text>')
+            o.append(f'<text x="{xa:.1f}" y="{y}" text-anchor="end" fill="{th["val"]}">{tx(v1)}</text>')
+            dots(ix + (len(k1) + 4) * CW, xa - (len(v1) + 1) * CW, y)
+            o.append(f'<text x="{xa + 1.5*CW:.1f}" y="{y}" text-anchor="middle" fill="{th["fg"]}">|</text>')
+            o.append(f'<text x="{xb:.1f}" y="{y}" fill="{th["key"]}">{k2}:</text>')
+            o.append(f'<text x="{R:.1f}" y="{y}" text-anchor="end" fill="{th["val"]}">{tx(v2)}</text>')
+            dots(xb + (len(k2) + 2) * CW, R - (len(v2) + 1) * CW, y)
         elif kind == "bar":
             for i, c in enumerate(th["bar"]):
-                out.append(f'<rect x="{ix + 18 + i*30}" y="{y-6}" width="30" height="24" fill="{c}"/>')
+                o.append(f'<rect x="{ix + 18 + i*30}" y="{y-6}" width="30" height="24" fill="{c}"/>')
         y += lh
-    out.append('</svg>')
-    open(f"{name}.svg", "w").write("\n".join(out))
+    o.append('</svg>')
+    open(f"{name}.svg", "w").write("\n".join(o))
 
 if __name__ == "__main__":
     s = stats()

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [today.py, ascii.txt]
+    paths: [today.py, ascii.txt, graph.py]
 permissions:
   contents: write
 jobs:
@@ -18,8 +18,11 @@ jobs:
       - run: python today.py
         env:
           GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+      - run: python graph.py
+        env:
+          GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add dark_mode.svg light_mode.svg
+          git add dark_mode.svg light_mode.svg contrib_dark.svg contrib_light.svg
           git diff --staged --quiet || (git commit -m "update card" && git push)

@@ -38,7 +38,7 @@
 <text x="944.8" y="60" text-anchor="end" fill="#1e66f5">macOS, Linux</text>
 <line x1="474.4" y1="58.5" x2="835.6" y2="58.5" stroke="#9ca0b0" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 8.3"/>
 <text x="424" y="80" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Uptime:</tspan></text>
-<text x="944.8" y="80" text-anchor="end" fill="#1e66f5">1 year, 2 months, 6 days</text>
+<text x="944.8" y="80" text-anchor="end" fill="#1e66f5">1 year, 2 months, 7 days</text>
 <line x1="508.0" y1="78.5" x2="734.8" y2="78.5" stroke="#9ca0b0" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 8.3"/>
 <text x="424" y="100" xml:space="preserve"><tspan fill="#9ca0b0">. </tspan><tspan fill="#5c5fa8">Location:</tspan></text>
 <text x="944.8" y="100" text-anchor="end" fill="#1e66f5">Bangalore, India</text>
